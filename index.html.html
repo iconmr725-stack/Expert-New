@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expert News Today</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            color: #2d3748;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
+            color: white;
+            padding: 25px 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-size: 42px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #00d2ff 0%, #3a7bd5 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .date-time {
+            font-size: 14px;
+            color: #a0aec0;
+            font-family: 'Arial', sans-serif;
+        }
+
+        .search-container {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 15px 25px;
+            border: 2px solid #4a5568;
+            border-radius: 50px;
+            font-size: 16px;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s;
+        }
+
+        .search-box::placeholder {
+            color: #a0aec0;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: #00d2ff;
+            background: rgba(255,255,255,0.15);
+            box-shadow: 0 0 20px rgba(0, 210, 255, 0.3);
+        }
+
+        .nav {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 15px;
+            margin: -15px 30px 30px 30px;
+            padding: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            overflow-x: auto;
+            white-space: nowrap;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .nav-content {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .nav-btn {
+            padding: 12px 28px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border: none;
+            border-radius: 25px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            color: #2d3748;
+            transition: all 0.3s;
+            font-family: 'Arial', sans-serif;
+            text-transform: capitalize;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+
+        .nav-btn.active {
+            background: linear-gradient(135deg, #0f2027 0%, #2c5364 100%);
+            color: white;
+            box-shadow: 0 6px 20px rgba(0, 210, 255, 0.4);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 80px 20px;
+            color: white;
+        }
+
+        .spinner {
+            border: 4px solid rgba(255,255,255,0.2);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 30px;
+        }
+
+        .news-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: all 0.4s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .news-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(0, 210, 255, 0.1) 0%, rgba(44, 83, 100, 0.1) 100%);
+            opacity: 0;
+            transition: opacity 0.4s;
+            border-radius: 20px;
+        }
+
+        .news-card:hover::before {
+            opacity: 1;
+        }
+
+        .news-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+        }
+
+        .news-image-container {
+            position: relative;
+            overflow: hidden;
+            height: 240px;
+            background: linear-gradient(135deg, #0f2027 0%, #2c5364 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .news-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s;
+        }
+
+        .news-card:hover .news-image {
+            transform: scale(1.1);
+        }
+
+        .no-image {
+            color: white;
+            font-size: 48px;
+        }
+
+        .news-content {
+            padding: 25px;
+        }
+
+        .news-category {
+            display: inline-block;
+            background: linear-gradient(135deg, #0f2027 0%, #2c5364 100%);
+            color: white;
+            padding: 6px 16px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+            border-radius: 20px;
+            margin-bottom: 15px;
+            font-family: 'Arial', sans-serif;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 10px rgba(0, 210, 255, 0.3);
+        }
+
+        .news-title {
+            font-size: 22px;
+            font-weight: 700;
+            line-height: 1.4;
+            margin-bottom: 15px;
+            color: #1a202c;
+            font-family: 'Georgia', serif;
+        }
+
+        .news-description {
+            font-size: 15px;
+            color: #4a5568;
+            line-height: 1.7;
+            margin-bottom: 20px;
+            font-family: 'Arial', sans-serif;
+        }
+
+        .news-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 15px;
+            border-top: 2px solid #e2e8f0;
+            font-size: 13px;
+            color: #718096;
+            font-family: 'Arial', sans-serif;
+        }
+
+        .news-source {
+            font-weight: 700;
+            color: #2c5364;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .news-source::before {
+            content: '📰';
+            font-size: 16px;
+        }
+
+        .news-time {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .news-time::before {
+            content: '🕐';
+            font-size: 14px;
+        }
+
+        .error {
+            background: linear-gradient(135deg, #fff5f5 0%, #fed7d7 100%);
+            border: 2px solid #fc8181;
+            color: #742a2a;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            margin: 20px;
+            box-shadow: 0 10px 30px rgba(252, 129, 129, 0.2);
+            font-family: 'Arial', sans-serif;
+        }
+
+        .section-title {
+            color: white;
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 25px;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        @media (max-width: 768px) {
+            .logo {
+                font-size: 28px;
+            }
+
+            .header-content {
+                padding: 0 15px;
+            }
+
+            .nav {
+                margin: -15px 15px 20px 15px;
+                padding: 10px;
+            }
+
+            .nav-content {
+                justify-content: flex-start;
+            }
+
+            .nav-btn {
+                padding: 10px 20px;
+                font-size: 14px;
+            }
+
+            .news-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .container {
+                padding: 20px 15px;
+            }
+
+            .section-title {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="top-bar">
+                <div class="logo">Expert News</div>
+                <div class="date-time" id="dateTime"></div>
+            </div>
+            <div class="search-container">
+                <input type="text" class="search-box" id="searchInput" placeholder="🔍 Search for news, topics, or keywords...">
+            </div>
+        </div>
+    </header>
+
+    <nav class="nav">
+        <div class="nav-content">
+            <button class="nav-btn active" data-section="world">🌍 World</button>
+            <button class="nav-btn" data-section="business">💼 Business</button>
+            <button class="nav-btn" data-section="technology">💻 Technology</button>
+            <button class="nav-btn" data-section="sport">⚽ Sports</button>
+            <button class="nav-btn" data-section="culture">🎬 Culture</button>
+            <button class="nav-btn" data-section="science">🔬 Science</button>
+            <button class="nav-btn" data-section="environment">🌱 Environment</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h2 class="section-title" id="sectionTitle">World News</h2>
+        <div id="newsContainer"></div>
+    </div>
+
+    <script>
+        // Get your FREE API key from: https://open-platform.theguardian.com/access/
+        const API_KEY = 'b7dd94f6-cf76-4c23-8120-086add99cf8a'; // Replace 'test' with your actual Guardian API key
+        let currentSection = 'world';
+        let searchTimeout;
+
+        // Update date and time
+        function updateDateTime() {
+            const now = new Date();
+            const options = { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            };
+            document.getElementById('dateTime').textContent = now.toLocaleDateString('en-US', options);
+        }
+
+        updateDateTime();
+        setInterval(updateDateTime, 60000);
+
+        // Get elements
+        const newsContainer = document.getElementById('newsContainer');
+        const navButtons = document.querySelectorAll('.nav-btn');
+        const searchInput = document.getElementById('searchInput');
+        const sectionTitle = document.getElementById('sectionTitle');
+
+        // Initialize
+        fetchNews(currentSection);
+
+        // Navigation
+        navButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                navButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentSection = btn.dataset.section;
+                searchInput.value = '';
+                updateSectionTitle(currentSection);
+                fetchNews(currentSection);
+            });
+        });
+
+        // Search
+        searchInput.addEventListener('input', (e) => {
+            clearTimeout(searchTimeout);
+            const query = e.target.value.trim();
+            
+            if (query.length > 2) {
+                searchTimeout = setTimeout(() => {
+                    sectionTitle.textContent = `Search Results for "${query}"`;
+                    searchNews(query);
+                }, 500);
+            } else if (query.length === 0) {
+                updateSectionTitle(currentSection);
+                fetchNews(currentSection);
+            }
+        });
+
+        function updateSectionTitle(section) {
+            const titles = {
+                world: 'World News',
+                business: 'Business News',
+                technology: 'Technology Updates',
+                sport: 'Sports Coverage',
+                culture: 'Culture & Entertainment',
+                science: 'Science & Innovation',
+                environment: 'Environment News'
+            };
+            sectionTitle.textContent = titles[section] || 'News';
+        }
+
+        // Fetch news by section
+        async function fetchNews(section) {
+            showLoading();
+            
+            try {
+                const url = `https://content.guardianapis.com/${section}?show-fields=thumbnail,trailText&page-size=20&api-key=${API_KEY}`;
+                const response = await fetch(url);
+                
+                if (!response.ok) {
+                    throw new Error('Failed to fetch news');
+                }
+                
+                const data = await response.json();
+                
+                if (data.response && data.response.results && data.response.results.length > 0) {
+                    displayNews(data.response.results);
+                } else {
+                    showError('No articles found');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showError('Unable to load news. The Guardian API may be experiencing issues.');
+            }
+        }
+
+        // Search news
+        async function searchNews(query) {
+            showLoading();
+            
+            try {
+                const url = `https://content.guardianapis.com/search?q=${encodeURIComponent(query)}&show-fields=thumbnail,trailText&page-size=20&api-key=${API_KEY}`;
+                const response = await fetch(url);
+                
+                if (!response.ok) {
+                    throw new Error('Failed to search news');
+                }
+                
+                const data = await response.json();
+                
+                if (data.response && data.response.results && data.response.results.length > 0) {
+                    displayNews(data.response.results);
+                } else {
+                    showError('No articles found for your search');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showError('Search failed. Please try again.');
+            }
+        }
+
+        // Display news
+        function displayNews(articles) {
+            if (!articles || articles.length === 0) {
+                newsContainer.innerHTML = '<div class="error">📭 No news articles found.</div>';
+                return;
+            }
+
+            newsContainer.innerHTML = '<div class="news-grid">' + 
+                articles.map(article => createNewsCard(article)).join('') + 
+            '</div>';
+        }
+
+        // Create news card
+        function createNewsCard(article) {
+            const date = new Date(article.webPublicationDate);
+            const timeAgo = getTimeAgo(date);
+            const thumbnail = article.fields && article.fields.thumbnail;
+            const trailText = article.fields && article.fields.trailText;
+            
+            const imageHtml = thumbnail 
+                ? `<img src="${thumbnail}" alt="${article.webTitle}" class="news-image" onerror="this.parentElement.innerHTML='<div class=\\'no-image\\'>📰</div>'">`
+                : `<div class="no-image">📰</div>`;
+
+            return `
+                <div class="news-card" onclick="window.open('${article.webUrl}', '_blank')">
+                    <div class="news-image-container">
+                        ${imageHtml}
+                    </div>
+                    <div class="news-content">
+                        <span class="news-category">${article.sectionName || currentSection}</span>
+                        <h3 class="news-title">${article.webTitle}</h3>
+                        <p class="news-description">${trailText || 'Click to read the full story from The Guardian.'}</p>
+                        <div class="news-meta">
+                            <span class="news-source">The Guardian</span>
+                            <span class="news-time">${timeAgo}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Show loading
+        function showLoading() {
+            newsContainer.innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p style="font-size: 20px; font-weight: 600;">Loading latest news...</p>
+                </div>
+            `;
+        }
+
+        // Show error
+        function showError(message) {
+            newsContainer.innerHTML = `
+                <div class="error">
+                    <strong style="font-size: 20px;">⚠️ Note</strong><br><br>
+                    ${message}<br><br>
+                    <small>The 'test' API key has limited access. For full access, get a free API key from <a href="https://open-platform.theguardian.com/access/" target="_blank" style="color: #2c5364; font-weight: bold;">The Guardian Open Platform</a></small>
+                </div>
+            `;
+        }
+
+        // Get time ago
+        function getTimeAgo(date) {
+            const seconds = Math.floor((new Date() - date) / 1000);
+            
+            const intervals = {
+                year: 31536000,
+                month: 2592000,
+                week: 604800,
+                day: 86400,
+                hour: 3600,
+                minute: 60
+            };
+            
+            for (const [unit, secondsInUnit] of Object.entries(intervals)) {
+                const interval = Math.floor(seconds / secondsInUnit);
+                if (interval >= 1) {
+                    return interval === 1 ? `1 ${unit} ago` : `${interval} ${unit}s ago`;
+                }
+            }
+            
+            return 'Just now';
+        }
+    </script>
+</body>
+</html>
